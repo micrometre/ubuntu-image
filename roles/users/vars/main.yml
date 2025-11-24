@@ -1,0 +1,9 @@
+---
+create_users:
+    - name: ubuntu
+      password: password
+    
+git_user:
+    - ubuntu
+copy_local_key: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
+

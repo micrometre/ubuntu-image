@@ -1,0 +1,88 @@
+# Image metadata
+name: ubuntu-classical-amd64
+display-name: Ubuntu Classical Image for amd64
+revision: 1
+architecture: amd64
+series: noble
+class: preinstalled
+
+# Optional kernel (defaults to 'linux' if omitted)
+kernel: linux-image-generic
+
+# Gadget snap
+gadget:
+  url: https://github.com/canonical/pc-gadget
+  branch: classic
+  type: git
+
+# Root filesystem definition
+rootfs:
+  components:
+    - main
+    - restricted
+    - universe
+    - multiverse
+  archive: ubuntu
+  mirror: http://archive.ubuntu.com/ubuntu/
+  pocket: updates
+  seed:
+    urls:
+      - git://git.launchpad.net/~ubuntu-core-dev/ubuntu-seeds/+git/
+    names:
+      - desktop
+      - minimal
+    branch: noble
+    vcs: true
+  sources-list-deb822: true
+
+# Required dependency
+customization:
+  extra-snaps:
+    - name: snapd
+    - name: bare
+    - name: gnome-42-2204
+    - name: gtk-common-themes
+  extra-packages:
+    - name: software-properties-common
+    - name: ansible
+    - name: openssh-server
+  installer:
+    script: |
+      #!/bin/bash
+      set -ex
+      
+      echo "========================================="
+      echo "Starting installer script"
+      echo "========================================="
+      
+      # Add Ansible PPA for latest version
+      echo "Adding Ansible PPA..."
+      add-apt-repository --yes --update ppa:ansible/ansible
+      apt update
+      apt install -y ansible
+      
+      # Verify Ansible installation
+      echo "Verifying Ansible installation..."
+      ansible --version
+      
+      # Check if playbook exists
+      echo "Checking for provision.yml..."
+      if [ ! -f /provision.yml ]; then
+        echo "ERROR: /provision.yml not found!"
+        exit 1
+      fi
+      
+      # Run Ansible playbook to provision the image
+      echo "Running Ansible playbook..."
+      ansible-playbook -vv -i localhost, -c local /provision.yml
+      
+      echo "========================================="
+      echo "Installer script completed successfully"
+      echo "========================================="
+
+# Artifacts to generate
+artifacts:
+  img:
+    - name: ubuntu-classical-amd64.img
+  manifest:
+    name: ubuntu-classical-amd64.manifest

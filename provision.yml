@@ -1,0 +1,33 @@
+---
+- name: Provision Ubuntu Image
+  hosts: localhost
+  connection: local
+  become: yes
+  
+  roles:
+    - common
+    - docker
+    - fail2ban
+    - golang
+    - users
+  
+  tasks:
+    - name: Install essential packages
+      apt:
+        name:
+          - vim
+          - curl
+          - git
+          - htop
+        state: present
+        update_cache: yes
+    
+    - name: Create a test file
+      copy:
+        content: "Provisioned by Ansible at {{ ansible_date_time.iso8601 }}"
+        dest: /etc/provision-timestamp
+        mode: '0644'
+    
+    - name: Display completion message
+      debug:
+        msg: "Image provisioning completed successfully!"

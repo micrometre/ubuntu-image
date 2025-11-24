@@ -1,0 +1,31 @@
+# Build artifacts
+*.img
+*.qcow2
+*.manifest
+*.raw
+
+# Ubuntu Image build directories
+unpack/
+chroot/
+
+# Temporary files
+*.tmp
+*.log
+*.swp
+*~
+
+# OVMF files (if downloaded)
+OVMF_CODE*.fd
+OVMF_VARS*.fd
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*

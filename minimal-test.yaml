@@ -1,0 +1,80 @@
+# Minimal test image for Ansible provisioning
+name: ubuntu-minimal-test
+display-name: Ubuntu Minimal Test Image
+revision: 1
+architecture: amd64
+series: noble
+class: preinstalled
+
+# Minimal kernel
+kernel: linux-image-generic
+
+# Gadget snap
+gadget:
+  url: https://github.com/canonical/pc-gadget
+  branch: classic
+  type: git
+
+# Minimal root filesystem
+rootfs:
+  components:
+    - main
+    - universe
+  archive: ubuntu
+  mirror: http://archive.ubuntu.com/ubuntu/
+  pocket: updates
+  seed:
+    urls:
+      - git://git.launchpad.net/~ubuntu-core-dev/ubuntu-seeds/+git/
+    names:
+      - minimal
+    branch: noble
+    vcs: true
+  sources-list-deb822: true
+
+# Minimal customization
+customization:
+  extra-snaps:
+    - name: snapd
+  extra-packages:
+    - name: software-properties-common
+    - name: ansible
+  installer:
+    script: |
+      #!/bin/bash
+      set -ex
+      
+      echo "========================================="
+      echo "Starting minimal test installer"
+      echo "========================================="
+      
+      # Add Ansible PPA
+      echo "Adding Ansible PPA..."
+      add-apt-repository --yes --update ppa:ansible/ansible
+      apt update
+      apt install -y ansible
+      
+      # Verify Ansible
+      echo "Ansible version:"
+      ansible --version
+      
+      # Check if playbook exists
+      if [ ! -f /provision.yml ]; then
+        echo "ERROR: /provision.yml not found!"
+        exit 1
+      fi
+      
+      # Run Ansible playbook
+      echo "Running Ansible playbook..."
+      ansible-playbook -vv -i localhost, -c local /provision.yml
+      
+      echo "========================================="
+      echo "Installer completed successfully"
+      echo "========================================="
+
+# Artifacts
+artifacts:
+  img:
+    - name: ubuntu-minimal-test.img
+  manifest:
+    name: ubuntu-minimal-test.manifest
